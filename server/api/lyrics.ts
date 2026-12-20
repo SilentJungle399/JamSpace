@@ -1,16 +1,12 @@
-import { YTMUSIC_SECRET } from "../../config.json";
 import fetch from "node-fetch";
 import clientPromise from "../../utils/mongo";
 import { ObjectId } from "mongodb";
 import whitelist from "../../server-middleware/whitelist";
 
-const ytMusicApi =
-	process.env.NODE_ENV === "production"
-		? "https://stopify.silentjungle.me/ytm"
-		: "http://localhost:8080";
+const ytMusicApi = process.env.YTMUSIC_API_URL || "http://localhost:8080";
 
 export default defineEventHandler(async (event) => {
-	const url = new URL("https://stopify.silentjungle.me" + event.node.req.url!);
+	const url = new URL(event.node.req.url!, "http://localhost");
 	const auth = event.node.req.headers.authorization;
 
 	if (!auth) {
@@ -32,7 +28,7 @@ export default defineEventHandler(async (event) => {
 
 	const searchResults = await fetch(ytMusicApi + "/spotify-lyrics?q=" + url.searchParams.get("query"), {
 		headers: {
-			Authorization: YTMUSIC_SECRET,
+			Authorization: process.env.YTMUSIC_SECRET!,
 		},
 	});
 	return await searchResults.json();

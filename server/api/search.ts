@@ -1,17 +1,15 @@
-import { YTMUSIC_SECRET } from "../../config.json";
 import fetch from "node-fetch";
 
-const ytMusicApi =
-	process.env.NODE_ENV === "production"
-		? "https://stopify.silentjungle.me/ytm"
-		: "http://localhost:8080";
+const ytMusicApi = process.env.YTMUSIC_API_URL || "http://localhost:8080";
 
 export default defineEventHandler(async (event) => {
-	const url = new URL("https://stopify.silentjungle.me" + event.node.req.url!);
+	const url = new URL(event.node.req.url!, "http://localhost");
 	const searchResults = await fetch(ytMusicApi + "/search?q=" + url.searchParams.get("query"), {
 		headers: {
-			Authorization: YTMUSIC_SECRET,
+			Authorization: process.env.YTMUSIC_SECRET!,
 		},
 	});
-	return await searchResults.json();
+	const results = await searchResults.json();
+	console.log("Search results:", results);
+	return results;
 });

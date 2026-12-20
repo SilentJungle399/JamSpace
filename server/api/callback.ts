@@ -1,5 +1,5 @@
 export default defineEventHandler(async (event) => {
-	const urlresp = process.env.NODE_ENV === "production" ? "" : "http://localhost:3003";
+	const urlresp = process.env.NODE_ENV === "production" ? "" : process.env.VITE_SOCKET_URL || "http://localhost:3003";
 	return `
 <html lang="en">
 <head>

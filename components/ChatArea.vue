@@ -129,13 +129,9 @@ const sendMessage = (e: KeyboardEvent) => {
 };
 
 const login = async () => {
-	const url = window.location.href.includes("silentjungle.me")
-		? "https://discord.com/api/oauth2/authorize?client_id=900755240532471888&redirect_uri=https%3A%2F%2Fstopify.silentjungle.me%2Fapi%2Fcallback&response_type=code&scope=identify"
-		: "https://discord.com/api/oauth2/authorize?client_id=900755240532471888&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fapi%2Fcallback&response_type=code&scope=identify";
-
-	const urlresp = window.location.href.includes("silentjungle.me")
-		? "https://stopify.silentjungle.me"
-		: "http://localhost:3000";
+	const baseUrl = window.location.origin;
+	const url = `https://discord.com/api/oauth2/authorize?client_id=900755240532471888&redirect_uri=${encodeURIComponent(`${baseUrl}/api/callback`)}&response_type=code&scope=identify`;
+	const urlresp = baseUrl;
 
 	const params =
 		"scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no,\n" +

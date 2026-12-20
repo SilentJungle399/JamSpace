@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { MongoClient } from "mongodb";
 
-const uri = "mongodb://127.0.0.1:27017/stopify";
+const uri = process.env.MONGODB_URI;
+if (!uri) throw new Error("MONGODB_URI must be set in the environment");
 const options = {};
 
 let client;

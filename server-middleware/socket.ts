@@ -2,7 +2,6 @@ import { Server } from "socket.io";
 import fetch from "node-fetch";
 import clientPromise from "~/utils/mongo";
 import { ObjectId } from "bson";
-import { DISCORD_SECRET, YTMUSIC_SECRET } from "~/config.json";
 import whitelist from "./whitelist";
 import ytdl from "ytdl-core";
 
@@ -14,14 +13,9 @@ const io = new Server(process.env.NODE_ENV === "production" ? 25692 : 3003, {
 
 const clientId = "900755240532471888";
 
-const redirectUri =
-	process.env.NODE_ENV === "production"
-		? "https://stopify.silentjungle.me/api/callback"
-		: "http://localhost:3000/api/callback";
-const ytMusicApi =
-	process.env.NODE_ENV === "production"
-		? "https://stopify.silentjungle.me/ytm"
-		: "http://localhost:8080";
+const appBaseUrl = process.env.APP_BASE_URL || "http://localhost:3000";
+const redirectUri = `${appBaseUrl}/api/callback`;
+const ytMusicApi = process.env.YTMUSIC_API_URL || "http://localhost:8080";
 
 const sockConns = new Map<string, UserData>();
 const anonUsers = async () => {
@@ -89,7 +83,7 @@ const nextSong = async () => {
 		playerState.currentTime = 0;
 		const relatedSong = await fetch(ytMusicApi + "/suggestion?id=" + playerState.song.id, {
 			headers: {
-				Authorization: YTMUSIC_SECRET,
+				Authorization: process.env.YTMUSIC_SECRET!,
 			},
 		});
 		playerState.song = (await relatedSong.json()) as Song;
@@ -164,8 +158,8 @@ io.on("connection", async (socket) => {
 			await fetch(`${API_ENDPOINT}/oauth2/token`, {
 				method: "POST",
 				body: new URLSearchParams({
-					client_id: clientId,
-					client_secret: DISCORD_SECRET,
+					client_id: process.env.DISCORD_CLIENT_ID ?? "",
+					client_secret: process.env.DISCORD_SECRET ?? "",
 					grant_type: "authorization_code",
 					redirect_uri: redirectUri,
 					code,

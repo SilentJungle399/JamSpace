@@ -1,4 +1,3 @@
-import json
 import os
 import random
 import aiohttp
@@ -7,12 +6,19 @@ import urllib.parse
 import time
 import motor.motor_asyncio
 from aiohttp import web
+import json
 from ytmusicapi import YTMusic
 
-config = json.load(open('config.json'))
+from dotenv import load_dotenv
+
+load_dotenv()
 
 ytmusic = YTMusic()
-db = motor.motor_asyncio.AsyncIOMotorClient().jam
+mongo_uri = os.environ.get('MONGODB_URI')
+if not mongo_uri:
+	 raise RuntimeError('MONGODB_URI must be set in the environment')
+mongo_client = motor.motor_asyncio.AsyncIOMotorClient(mongo_uri)
+db = mongo_client.jamspace
 
 app = web.Application()
 route = web.RouteTableDef()
@@ -47,7 +53,7 @@ def format_lyrics(lyrics):
 async def set_spotify_auth():
 	async with aiohttp.ClientSession() as session:
 		async with session.get('https://open.spotify.com/', headers = {
-			"Cookie": config['spotify-cookies'],
+			"Cookie": os.environ.get('SPOTIFY_COOKIES', ''),
 		}) as res:
 			text = await res.text()
 			
@@ -88,7 +94,7 @@ async def lyrics(request: web.Request):
 		auth = request.headers.get('Authorization')
 		if not auth:
 			return web.Response(status=401, text='Missing Authorization header')
-		elif auth != config.get('YTMUSIC_SECRET'):
+		elif auth != os.environ.get('YTMUSIC_SECRET'):
 			return web.Response(status=403, text='Invalid Authorization header')
 
 	if not any([request.query.get('q'), request.query.get('id')]):
@@ -123,7 +129,7 @@ async def search(request: web.Request):
 		auth = request.headers.get('Authorization')
 		if not auth:
 			return web.Response(status=401, text='Missing Authorization header')
-		elif auth != config.get('YTMUSIC_SECRET'):
+		elif auth != os.environ.get('YTMUSIC_SECRET'):
 			return web.Response(status=403, text='Invalid Authorization header')
 
 	query = request.query.get('q')
@@ -144,7 +150,7 @@ async def suggestion(request: web.Request):
 		auth = request.headers.get('Authorization')
 		if not auth:
 			return web.Response(status=401, text='Missing Authorization header')
-		elif auth != config.get('YTMUSIC_SECRET'):
+		elif auth != os.environ.get('YTMUSIC_SECRET'):
 			return web.Response(status=403, text='Invalid Authorization header')
 
 	query = request.query.get('id')
@@ -161,7 +167,6 @@ async def suggestion(request: web.Request):
 		"duration": result['length'],
 		"views": 0,
 		"id": result['videoId'],
-
 	}), content_type='application/json')
 
 @route.get('/spotify-lyrics')
@@ -170,7 +175,7 @@ async def spotify_lyrics(request: web.Request):
 		auth = request.headers.get('Authorization')
 		if not auth:
 			return web.Response(status=401, text='Missing Authorization header')
-		elif auth != config.get('YTMUSIC_SECRET'):
+		elif auth != os.environ.get('YTMUSIC_SECRET'):
 			return web.Response(status=403, text='Invalid Authorization header')
 
 	if not request.query.get('q'):
