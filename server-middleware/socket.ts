@@ -11,6 +11,8 @@ const io = new Server(process.env.NODE_ENV === "production" ? 25692 : 3003, {
 	},
 });
 
+console.log("Socket server running on port", process.env.NODE_ENV === "production" ? 25692 : 3003);
+
 const clientId = "900755240532471888";
 
 const appBaseUrl = process.env.APP_BASE_URL || "http://localhost:3000";
