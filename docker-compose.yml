@@ -1,0 +1,33 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      NODE_ENV: production
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: 25691
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:25691}
+      YTMUSIC_API_URL: http://ytmusic:25690
+      YTMUSIC_SECRET: ${YTMUSIC_SECRET:?Set YTMUSIC_SECRET in .env}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_SECRET: ${DISCORD_SECRET:-}
+    ports:
+      - "25691:25691"
+      - "25692:25692"
+    depends_on:
+      ytmusic:
+        condition: service_started
+    restart: unless-stopped
+
+  ytmusic:
+    build:
+      context: .
+      dockerfile: ytmusic/Dockerfile
+    environment:
+      MONGODB_URI: ${MONGODB_URI:?Set MONGODB_URI in .env}
+      YTMUSIC_SECRET: ${YTMUSIC_SECRET:?Set YTMUSIC_SECRET in .env}
+      SPOTIFY_COOKIES: ${SPOTIFY_COOKIES:-}
+    expose:
+      - "25690"
+    restart: unless-stopped
