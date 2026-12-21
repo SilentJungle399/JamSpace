@@ -26,10 +26,12 @@ export default defineEventHandler(async (event) => {
 		});
 	}
 
-	const searchResults = await fetch(ytMusicApi + "/spotify-lyrics?q=" + url.searchParams.get("query"), {
-		headers: {
-			Authorization: process.env.YTMUSIC_SECRET!,
-		},
-	});
-	return await searchResults.json();
+	return "not implemented yet";
+
+	// const searchResults = await fetch(ytMusicApi + "/spotify-lyrics?q=" + url.searchParams.get("query"), {
+	// 	headers: {
+	// 		Authorization: process.env.YTMUSIC_SECRET!,
+	// 	},
+	// });
+	// return await searchResults.json();
 });
