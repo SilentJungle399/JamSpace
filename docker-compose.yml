@@ -13,6 +13,7 @@ services:
             YTMUSIC_SECRET: ${YTMUSIC_SECRET:?Set YTMUSIC_SECRET in .env}
             DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
             DISCORD_SECRET: ${DISCORD_SECRET:-}
+            VITE_SOCKET_URL: ${VITE_SOCKET_URL:-}
         ports:
             - "25691:25691"
             - "25692:25692"
