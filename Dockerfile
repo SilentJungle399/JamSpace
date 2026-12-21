@@ -20,5 +20,6 @@ COPY --from=build --chown=node:node /app/.output ./.output
 
 USER node
 EXPOSE 25691
+EXPOSE 25692
 
 CMD ["node", ".output/server/index.mjs"]
