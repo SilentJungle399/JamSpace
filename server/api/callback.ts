@@ -12,36 +12,14 @@ export default defineEventHandler(async (event) => {
 	Authorizing...	
 
     <script>
-		const electron = localStorage.getItem("electron-auth");
-		if (!electron) {
-			window.addEventListener("message", (event) => {
-				event.source.postMessage(
-					{
-						code: new URLSearchParams(window.location.search).get('code')
-					},
-					event.origin
-				);
-			});
-		} else {
-			const socket = io("${urlresp}");
-			localStorage.removeItem("electron-auth");
-			socket.on("connect", () => {
-				socket.emit(
-					"validateLogin",
-					new URLSearchParams(window.location.search).get('code'),
-					({ token }) => {
-						localStorage.setItem("token", token);
-						socket.emit("electron-auth", {
-							token: token,
-							sockId: electron
-						},
-						() => {
-							window.close()
-						});
-					}
-				);
-			});
-		}
+		window.addEventListener("message", (event) => {
+			event.source.postMessage(
+				{
+					code: new URLSearchParams(window.location.search).get('code')
+				},
+				event.origin
+			);
+		});
     </script>
 </body>
 </html>

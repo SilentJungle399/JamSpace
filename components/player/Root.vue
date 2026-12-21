@@ -88,19 +88,6 @@
 			<span class="control">
 				<span
 					class="material-symbols-outlined audiocontrol"
-					@click="
-						() => {
-							switchTab('lyrics');
-							$io.emit('lyricsRequest');
-						}
-					"
-				>
-					lyrics
-				</span>
-			</span>
-			<span class="control">
-				<span
-					class="material-symbols-outlined audiocontrol"
 					@click="() => switchTab('chat')"
 				>
 					forum
@@ -221,3 +208,4 @@ const switchTab = (tab: string) => {
 	font-size: 15px;
 }
 </style>
+

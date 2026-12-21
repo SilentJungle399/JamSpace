@@ -228,30 +228,6 @@ io.on("connection", async (socket) => {
 		callback(retData);
 	});
 
-	socket.on("electron-auth", async (data: { token: string; sockId: string }, callback) => {
-		const db = (await clientPromise).db();
-		const users = db.collection("users");
-		const user = await users.findOne({ _id: new ObjectId(data.token) });
-
-		if (user) {
-			const userData: UserData = {
-				id: user.id,
-				username: user.username,
-				avatar: user.avatar,
-				discriminator: user.discriminator,
-				global_name: user.global_name,
-				permission: whitelist[user.id] || 3,
-			};
-			sockConns.set(data.sockId, userData);
-			io.emit("userJoin", userData);
-			io.to(data.sockId).emit("electron-auth", {
-				data: userData,
-				token: data.token,
-			});
-			callback();
-		}
-	});
-
 	socket.on("roomUsersRequest", async (callback) => {
 		const unknownUsers = await anonUsers();
 		callback({

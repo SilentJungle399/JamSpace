@@ -137,12 +137,7 @@ const login = async () => {
 		"scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no,\n" +
 		"width=700,height=800,left=50%,top=50%";
 
-	// @ts-ignore
-	const electron = window.electron;
-	if (electron) {
-		window.open(`${urlresp}/api/auth/${$io.id}`, "Discord Auth", params);
-	} else {
-		const popup = window.open(url, "Discord Auth", params);
+	const popup = window.open(url, "Discord Auth", params);
 
 		const interval = setInterval(() => {
 			popup?.postMessage("", urlresp);
@@ -165,8 +160,7 @@ const login = async () => {
 				}
 			},
 			false
-		);
-	}
+	);
 };
 </script>
 
