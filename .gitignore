@@ -11,5 +11,4 @@ dist
 .idea
 fix
 test.*
-package-lock.json
 yarn.lock
