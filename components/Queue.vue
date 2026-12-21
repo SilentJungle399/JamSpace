@@ -1,205 +1,337 @@
 <template>
-	<div class="youtube-search" :style="`width: ${youtubeActive ? '700px' : '0px'}`">
-		<Youtube v-if="youtubeActive" />
-	</div>
-	<div class="queue-section">
-		<div style="display: flex">
-			<div
-				style="
-					margin: 20px 40px;
-					font-size: 25px;
-					font-family: Arial, Helvetica, sans-serif;
-				"
-			>
-				Queue
-			</div>
-			<span
-				class="material-symbols-outlined ytbutton"
-				:style="`
-					background-color: ${youtubeActive ? '#1c1f34' : 'none'}; 
-					rotate: ${youtubeActive ? '135deg' : '0deg'}
-				`"
-				@click="() => (youtubeActive = !youtubeActive)"
-			>
-				add
-			</span>
-		</div>
-		<hr
-			style="
-				width: 70%;
-				background-color: #494c60;
-				margin-top: 0px;
-				border: none;
-				height: 2px;
-			"
-		/>
-		<div class="queue-result" v-for="song in queue">
-			<div class="queue-result-thumbnail">
-				<button
-					class="delete"
-					@click="() => $io.emit('queueUpdate', 'removeSong', token, song)"
+	<aside class="queue-section">
+		<div class="queue-brand">
+			<div class="brand-mark"><span class="material-symbols-outlined">graphic_eq</span></div>
+			<div>
+				<strong>JamSpace</strong
+				><small
+					>{{ connectedUsers }} listener{{
+						connectedUsers !== 1 ? "s" : ""
+					}}
+					connected</small
 				>
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						height="48"
-						viewBox="0 -960 960 960"
-						width="48"
-					>
-						<path
-							d="m330-288 150-150 150 150 42-42-150-150 150-150-42-42-150 150-150-150-42 42 150 150-150 150 42 42ZM480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z"
-						/>
-					</svg>
-				</button>
-				<img class="thumnail-image" :src="song.thumbnail" />
-			</div>
-			<div class="queue-result-desc">
-				<div class="queue-result-title" v-bind:title="song.title">
-					{{ song.title.slice(0, 25) }} {{ song.title.length > 24 ? '...' : '' }}
-					<span>{{ song.duration }}</span>
-				</div>
-				<div class="queue-result-artist">
-					<svg
-						xmlns="http://www.w3.org/2000/svg"
-						xmlns:xlink="http://www.w3.org/1999/xlink"
-						viewBox="0 0 24 24"
-						width="16"
-						v-if="song.explicit"
-					>
-						<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 6h-3v2h3c.55 0 1 .45 1 1s-.45 1-1 1h-3v2h3c.55 0 1 .45 1 1s-.45 1-1 1h-4c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1h4c.55 0 1 .45 1 1s-.45 1-1 1z" />
-					</svg>
-					{{ song.artist }} (Added by {{ song.addedBy ?? "Unknown" }})
-				</div>
 			</div>
 		</div>
-	</div>
+		<div class="queue-heading">
+			<div>
+				<div class="section-kicker">UP NEXT</div>
+				<h2>
+					Queue <span>{{ queue.length }}</span>
+				</h2>
+			</div>
+			<button
+				class="add-button"
+				:class="{ selected: youtubeActive }"
+				@click="youtubeActive = !youtubeActive"
+				:aria-label="youtubeActive ? 'Close search' : 'Add a track'"
+			>
+				<span class="material-symbols-outlined">{{ youtubeActive ? "close" : "add" }}</span>
+			</button>
+		</div>
+		<div class="queue-list" v-if="queue.length">
+			<div class="queue-result" v-for="(song, index) in queue" :key="song.title + index">
+				<div class="queue-number">{{ String(index + 1).padStart(2, "0") }}</div>
+				<div class="queue-art">
+					<img :src="song.thumbnail" :alt="song.title + ' artwork'" /><button
+						class="delete"
+						aria-label="Remove from queue"
+						@click="$io.emit('queueUpdate', 'removeSong', token, song)"
+					>
+						<span class="material-symbols-outlined">close</span>
+					</button>
+				</div>
+				<div class="queue-result-desc">
+					<div class="queue-result-title" :title="song.title">{{ song.title }}</div>
+					<div class="queue-result-artist">{{ song.artist }}</div>
+					<div class="queue-added">Added by {{ song.addedBy ?? "Unknown" }}</div>
+				</div>
+				<span class="duration">{{ song.duration }}</span>
+			</div>
+		</div>
+		<div v-else class="queue-empty">
+			<span class="material-symbols-outlined">queue_music</span
+			><strong>Your queue is clear</strong><span>Add a track to get the room going.</span
+			><button @click="youtubeActive = true">Find a track</button>
+		</div>
+	</aside>
+	<Transition name="search-panel"
+		><div class="youtube-search" v-if="youtubeActive">
+			<!-- <div class="search-header">
+				<div>
+					<div class="section-kicker">SEARCH SONGS</div>
+					<h2>Add to queue</h2>
+				</div>
+				<button class="add-button" @click="youtubeActive = false">
+					<span class="material-symbols-outlined">close</span>
+				</button>
+			</div> -->
+			<Youtube /></div
+	></Transition>
 </template>
-
 <script setup lang="ts">
-import { useAuth, useQueue } from "~/store";
-
+import { useAuth, useQueue, useUsers } from "~/store";
 const { $io } = useNuxtApp();
 const auth = useAuth();
 const queueData = useQueue();
+const users = useUsers();
 const queue = computed(() => queueData.queue);
+const connectedUsers = computed(() => users.knownUsers.length + users.anonUsers);
 const token = computed(() => auth.token);
-
 const youtubeActive = ref(false);
 </script>
-
 <style scoped>
 .queue-section {
-	display: flex;
-	flex-direction: column;
-	overflow-y: auto;
-	-webkit-user-select: none;
-	-moz-user-select: none;
-	user-select: none;
-	height: calc(100% - 100px);
-	background-color: #23263e;
 	position: fixed;
-	top: 0;
-	left: 0;
-	width: 400px;
-}
-
-.youtube-search {
-	position: absolute;
-	background-color: #1c1f34;
-	top: 0;
-	left: 400px;
-	height: calc(100% - 105px);
-	transition: 0.2s;
+	inset: 0 auto 96px 0;
+	width: 320px;
+	background: #1c1f34;
+	border-right: 1px solid var(--border);
 	display: flex;
 	flex-direction: column;
-	z-index: 10;
+	min-height: 0;
 }
-
-.delete {
-	position: absolute;
-	background: none;
-	padding: 0;
-	z-index: 10;
-	margin: 0;
-	border: 0;
-	height: -webkit-fill-available;
-	width: -webkit-fill-available;
-	margin: auto 10px;
-	opacity: 0;
-	transition: 0.2s;
-	cursor: pointer;
+.queue-brand {
+	height: 88px;
+	flex: 0 0 88px;
+	padding: 0 25px;
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	border-bottom: 1px solid var(--border);
 }
-
-.queue-result:hover .thumnail-image {
-	opacity: 0.4;
+.brand-mark {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	background: #2a2d45;
+	color: #d0d1dc;
+	display: grid;
+	place-items: center;
 }
-
-.queue-result:hover .delete {
-	opacity: 1;
+.brand-mark .material-symbols-outlined {
+	font-size: 21px;
 }
-
-.delete svg {
-	fill: white;
-	height: 35px;
-	width: 35px;
+.queue-brand strong {
+	display: block;
+	font-size: 14px;
+	letter-spacing: -0.02em;
 }
-
-.ytbutton {
-	cursor: pointer;
-	padding: 7px;
-	transition: 0.2s;
-	border-radius: 50%;
-	margin: auto;
-	margin-right: 20px;
+.queue-brand small {
+	display: block;
+	margin-top: 3px;
+	color: #9699aa;
+	font-size: 11px;
+}
+.queue-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 24px 20px 13px 25px;
+}
+.section-kicker {
+	font-size: 10px;
+	letter-spacing: 0.12em;
+	font-weight: 700;
+	color: #9699aa;
+}
+.queue-heading h2,
+.search-header h2 {
+	font-size: 18px;
+	letter-spacing: -0.035em;
+	margin: 5px 0 0;
+}
+.queue-heading h2 span {
+	font-size: 11px;
+	color: #9699aa;
+	background: #23263e;
+	border-radius: 20px;
+	padding: 3px 7px;
+	margin-left: 5px;
+	vertical-align: 2px;
+}
+.add-button {
+	border: 1px solid var(--border);
+	background: #1c1f34;
+	color: #9699aa;
+	width: 34px;
+	height: 34px;
+	border-radius: 9px;
+	display: grid;
+	place-items: center;
+	transition: 0.18s;
+}
+.add-button:hover,
+.add-button.selected {
+	color: #d0d1dc;
+	border-color: #55586f;
+	background: #2a2d45;
+}
+.add-button .material-symbols-outlined {
+	font-size: 19px;
+}
+.queue-list {
+	overflow-y: auto;
+	padding: 4px 12px 18px;
 }
 .queue-result {
 	display: flex;
-	width: 90%;
-	margin: 20px auto;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 8px;
+	border-radius: 10px;
+	transition: background 0.16s;
 }
-
-img {
-	height: 50px;
-	transition: 0.2s;
-	cursor: pointer;
+.queue-result:hover {
+	background: #292c44;
 }
-
-.queue-result-thumbnail {
-	margin: auto 0;
+.queue-number {
+	width: 17px;
+	text-align: center;
+	font-size: 10px;
+	color: #85899c;
+	font-variant-numeric: tabular-nums;
+}
+.queue-art {
+	height: 43px;
+	width: 43px;
 	position: relative;
-	transition: 0.2s;
+	flex: 0 0 43px;
 }
-
-.queue-result-desc {
-	margin-left: 20px;
-	font-family: Arial, Helvetica, sans-serif;
-	transition: 0.2s;
+.queue-art img {
 	width: 100%;
+	height: 100%;
+	display: block;
+	object-fit: cover;
+	border-radius: 6px;
 }
-
-.queue-result-title {
+.delete {
+	position: absolute;
+	inset: 0;
+	border: 0;
+	border-radius: 6px;
+	background: #151729d9;
+	color: white;
+	opacity: 0;
+	display: grid;
+	place-items: center;
+	transition: 0.15s;
+}
+.queue-result:hover .delete,
+.delete:focus-visible {
+	opacity: 1;
+}
+.delete .material-symbols-outlined {
 	font-size: 17px;
-	display: flex;
-	justify-content: space-between;
 }
-
-.queue-result-title span {
-	color: rgba(255, 255, 255, .5)
+.queue-result-desc {
+	min-width: 0;
+	flex: 1;
 }
-
+.queue-result-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 12px;
+	font-weight: 650;
+	line-height: 1.45;
+}
 .queue-result-artist {
-	font-size: 15px;
-	color: gray;
-	margin-top: 5px;
-	display: flex;
-	justify-items: center;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	margin-top: 2px;
+	color: #9699aa;
+	font-size: 11px;
 }
-
-.queue-result-artist span {
-	display: flex;
+.queue-added {
+	margin-top: 3px;
+	color: #85899c;
+	font-size: 10px;
 }
-
-.queue-result-artist svg {
-	fill: rgba(255, 255, 255, .5);
-	margin-right: 3px;
+.duration {
+	align-self: flex-start;
+	margin-top: 3px;
+	color: #9699aa;
+	font-size: 10px;
+	font-variant-numeric: tabular-nums;
+}
+.queue-empty {
+	margin: auto;
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	text-align: center;
+	padding: 24px;
+	color: #9699aa;
+	font-size: 11px;
+}
+.queue-empty > .material-symbols-outlined {
+	font-size: 30px;
+	color: #777b8e;
+	margin-bottom: 12px;
+}
+.queue-empty strong {
+	color: #fff;
+	font-size: 13px;
+}
+.queue-empty > span:last-of-type {
+	margin-top: 6px;
+}
+.queue-empty button {
+	border: 0;
+	background: #2a2d45;
+	color: #d0d1dc;
+	padding: 8px 12px;
+	border-radius: 7px;
+	font-size: 11px;
+	font-weight: 650;
+	margin-top: 15px;
+}
+.queue-foot {
+	margin-top: auto;
+	padding: 15px 25px;
+	border-top: 1px solid var(--border);
+	color: #9699aa;
+	font-size: 11px;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+.live-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #6bc8ad;
+	box-shadow: 0 0 0 3px #243d3a;
+}
+.youtube-search {
+	position: fixed;
+	z-index: 20;
+	left: 320px;
+	top: 0;
+	bottom: 96px;
+	width: min(460px, calc(100vw - 340px));
+	background: #1c1f34;
+	border-right: 1px solid var(--border);
+	box-shadow: 12px 0 28px #0004;
+	display: flex;
+	flex-direction: column;
+}
+.search-header {
+	display: flex;
+	align-items: center;
+	height: 88px;
+	justify-content: space-between;
+	padding: 23px 24px 10px;
+	border-bottom: 1px solid var(--border);
+}
+.search-panel-enter-active,
+.search-panel-leave-active {
+	transition: transform 0.2s, opacity 0.2s;
+}
+.search-panel-enter-from,
+.search-panel-leave-to {
+	transform: translateX(-12px);
+	opacity: 0;
 }
 </style>

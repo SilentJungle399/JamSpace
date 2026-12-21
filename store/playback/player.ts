@@ -5,6 +5,8 @@ export default defineStore("player", () => {
 	const { $io } = useNuxtApp();
 
 	const YTplayer = ref<any>(undefined);
+	const ytReady = ref(false);
+	const pendingCalls: Array<() => void> = [];
 	const playing = ref(false);
 	const autoplay = ref(false);
 	const loop = ref(1);
@@ -42,7 +44,7 @@ export default defineStore("player", () => {
 	};
 
 	const currentTime = (): number => {
-		if (YTplayer.value && YTplayer.value.getCurrentTime) {
+		if (ytReady.value && YTplayer.value?.getCurrentTime) {
 			return YTplayer.value.getCurrentTime();
 		}
 		return 0;
@@ -56,22 +58,30 @@ export default defineStore("player", () => {
 		const queue = useQueue();
 		const current = computed(() => queue.current);
 		setInterval(() => {
-			if (YTplayer.value.getCurrentTime && current) {
+			if (ytReady.value && YTplayer.value?.getCurrentTime && current.value) {
 				const currentPos = YTplayer.value.getCurrentTime();
 				progress.value = currentPos;
 				const duration = YTplayer.value.getDuration();
-				seekbar.setProgress((currentPos / duration) * 100, true);
+				seekbar.setProgress(duration > 0 ? (currentPos / duration) * 100 : 0, true);
 			} else {
 				seekbar.setProgress(0, true);
 			}
 		}, 100);
 	};
+	const onReady = () => {
+		ytReady.value = true;
+		for (const call of pendingCalls.splice(0)) call();
+	};
+	const whenReady = (call: () => void) => {
+		if (ytReady.value && YTplayer.value) call();
+		else if (YTplayer.value) pendingCalls.push(call);
+	};
 
 	const play = (e: PointerEvent | undefined, sync: boolean = false) => {
 		const queue = useQueue();
 		const current = computed(() => queue.current);
-		if (YTplayer.value && current.value) {
-			YTplayer.value.playVideo();
+		if (current.value) {
+			whenReady(() => YTplayer.value.playVideo());
 			if (!sync) {
 				const auth = useAuth();
 				const token = computed(() => auth.token);
@@ -81,8 +91,8 @@ export default defineStore("player", () => {
 		}
 	};
 	const pause = (e: PointerEvent | undefined, sync: boolean = false) => {
-		if (YTplayer.value && YTplayer.value.pauseVideo) {
-			YTplayer.value.pauseVideo();
+		if (YTplayer.value) {
+			whenReady(() => YTplayer.value.pauseVideo());
 			if (!sync) {
 				const auth = useAuth();
 				const token = computed(() => auth.token);
@@ -92,8 +102,8 @@ export default defineStore("player", () => {
 		}
 	};
 	const stop = (sync: boolean = false) => {
-		if (YTplayer.value && YTplayer.value.stopVideo) {
-			YTplayer.value.stopVideo();
+		if (YTplayer.value) {
+			whenReady(() => YTplayer.value.stopVideo());
 			if (!sync) {
 				const auth = useAuth();
 				const token = computed(() => auth.token);
@@ -105,8 +115,8 @@ export default defineStore("player", () => {
 		}
 	};
 	const seek = (time: number, sync: boolean = false) => {
-		if (YTplayer.value && YTplayer.value.seekTo) {
-			YTplayer.value.seekTo(time, true);
+		if (YTplayer.value) {
+			whenReady(() => YTplayer.value.seekTo(time, true));
 			if (!sync) {
 				const auth = useAuth();
 				const token = computed(() => auth.token);
@@ -115,16 +125,16 @@ export default defineStore("player", () => {
 		}
 	};
 	const setVolume = (volume: number) => {
-		if (YTplayer.value && YTplayer.value.setVolume) {
-			YTplayer.value.setVolume(volume);
+		if (YTplayer.value) {
+			whenReady(() => YTplayer.value.setVolume(volume));
 		}
 	};
 	const loadVideoByUrl = (song: Song, sync: boolean = false) => {
 		const queue = useQueue();
-		if (YTplayer.value && YTplayer.value.loadVideoByUrl) {
-			YTplayer.value.loadVideoByUrl(
-				`http://www.youtube.com/v/${song.url.split("?v=")[1]}?version=3`
-			);
+		if (YTplayer.value) {
+			const videoId = new URL(song.url).searchParams.get("v");
+			if (!videoId) return;
+			whenReady(() => YTplayer.value.loadVideoById(videoId));
 		} else {
 			queue.setCurrent(null);
 		}
@@ -136,6 +146,7 @@ export default defineStore("player", () => {
 
 	return {
 		YTplayer,
+		onReady,
 		playing,
 		autoplay,
 		loop,

@@ -56,7 +56,6 @@ onMounted(() => {
 	display: flex;
 	flex-direction: column;
 	overflow-y: auto;
-	min-height: 300px;
 	max-height: 700px;
 	position: absolute;
 	bottom: 75px;
@@ -66,14 +65,14 @@ onMounted(() => {
 	z-index: 20;
 	transition: 0.2s;
 	border-radius: 7.5px;
+	min-width: 250px;
+	padding: 10px 0;
 }
 
 .user {
 	display: flex;
 	align-items: center;
-	padding: 10px;
 	margin: 10px 20px;
-	padding-bottom: 0;
 	font-family: Arial, Helvetica, sans-serif;
 }
 

@@ -82,6 +82,7 @@ const mousemove = (event: MouseEvent) => {
 	height: 5px;
 	transition: opacity 0.2s;
 	outline: none;
+	width: 82px;
 }
 
 .volumeRange::-webkit-slider-runnable-track {
@@ -89,3 +90,5 @@ const mousemove = (event: MouseEvent) => {
 	outline: none;
 }
 </style>
+
+

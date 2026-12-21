@@ -5,9 +5,7 @@
 				class="lyrics-line"
 				v-for="line in props.lyrics"
 				v-if="props.lyrics.length > 0"
-				:style="`color: ${
-					line.startTimeMs < progress && progress <= line.endTimeMs ? 'white' : ''
-				}`"
+				:class="{ active: line.startTimeMs < progress && progress <= line.endTimeMs }"
 				:id="
 					line.startTimeMs < progress && progress <= line.endTimeMs
 						? 'active-lyrics'
@@ -88,30 +86,36 @@ onMounted(() => {
 <style>
 .lyrics-area {
 	display: flex;
-	width: calc(100% - 400px);
-	height: calc(100% - 105px);
+	width: 100%;
+	flex: 1;
+	min-height: 0;
 	flex-direction: column;
-	position: fixed;
-	top: 0;
-	left: 400px;
 	overflow-y: auto;
+	background: var(--app-bg);
 }
 
 .lyrics {
 	text-align: center;
-	font-size: 30px;
-	line-height: 55px;
-	font-family: Arial, Helvetica, sans-serif;
-	margin: 50px auto;
+	font-size: 26px;
+	line-height: 1.8;
+	font-weight: 600;
+	letter-spacing: -.025em;
+	margin: 42px auto;
+	max-width: 760px;
+	padding: 0 32px;
 }
 
 .lyrics-line {
 	transition: all 0.1s;
 	cursor: pointer;
-	color: gray;
+	color: #85899c;
 }
 
 .lyrics-line:hover {
-	color: white;
+	color: #9899a5;
 }
+
+.lyrics-line.active { color: #fff; }
 </style>
+
+

@@ -32,6 +32,20 @@ const playerState: PlayerState = {
 	loop: 1,
 };
 
+const clearParty = async () => {
+	playerState.playing = false;
+	playerState.currentTime = 0;
+	playerState.song = null;
+	playerState.queue = [];
+	playerState.autoplay = false;
+	playerState.loop = 1;
+
+	const db = (await clientPromise).db();
+	await db.collection("messages").deleteMany({});
+	io.emit("partyCleared");
+	io.emit("playerState", playerState);
+};
+
 const parseDuration = (duration: string) => {
 	const parts = duration.split(":");
 	return parseInt(parts[0]) * 60 + parseInt(parts[1]);
@@ -88,7 +102,7 @@ const nextSong = async () => {
 		});
 		playerState.song = (await relatedSong.json()) as Song;
 		playerState.song.addedBy = "autoplay";
-		io.emit("lyricsResponse");
+		// io.emit("lyricsResponse");
 		io.emit("playerState", playerState);
 	} else {
 		switch (playerState.loop) {
@@ -96,7 +110,7 @@ const nextSong = async () => {
 				playerState.currentTime = 0;
 				playerState.song = playerState.queue.shift() || null;
 				if (playerState.song) {
-					io.emit("lyricsResponse");
+					// io.emit("lyricsResponse");
 				}
 				io.emit("playerState", playerState);
 				break;
@@ -105,7 +119,7 @@ const nextSong = async () => {
 				playerState.queue.push(playerState.song);
 				playerState.song = playerState.queue.shift() || null;
 				if (playerState.song) {
-					io.emit("lyricsResponse");
+					// io.emit("lyricsResponse");
 				}
 				io.emit("playerState", playerState);
 				break;
@@ -373,7 +387,7 @@ io.on("connection", async (socket) => {
 							playerState.song = song;
 							playerState.playing = true;
 							playerState.currentTime = 0;
-							io.emit("lyricsResponse");
+							// io.emit("lyricsResponse");
 						}
 					} else {
 						playerState.queue.push(song!);
@@ -388,17 +402,20 @@ io.on("connection", async (socket) => {
 		}
 	);
 
-	socket.on("lyricsRequest", async () => {
-		socket.emit("lyricsResponse");
-	});
+	// socket.on("lyricsRequest", async () => {
+	// 	socket.emit("lyricsResponse");
+	// });
 
-	socket.on("disconnecting", () => {
+	socket.on("disconnecting", async () => {
 		console.log("disconnected", socket.id);
 		const user = sockConns.get(socket.id);
 		if (user) {
 			sockConns.delete(socket.id);
 		}
 		io.emit("userLeave", user?.id);
+		if ((await io.fetchSockets()).length === 1) {
+			await clearParty();
+		}
 	});
 });
 

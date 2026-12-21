@@ -8,6 +8,10 @@ export default defineStore("chat", () => {
 
 	const messages = ref<Message[]>([]);
 
+	const clear = () => {
+		messages.value = [];
+	};
+
 	const reorder = () => {
 		messages.value.sort((a, b) => a.timestamp - b.timestamp);
 	};
@@ -44,5 +48,5 @@ export default defineStore("chat", () => {
 		);
 	};
 
-	return { messages, addMessage, sendMessage, loadMessages, reorder };
+	return { messages, addMessage, sendMessage, loadMessages, reorder, clear };
 });
